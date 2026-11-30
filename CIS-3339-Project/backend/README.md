@@ -24,7 +24,14 @@ Demo logins created by `npm run db:init`:
 
 ## 1. Configure `backend/.env`
 
-Create `backend/.env` (see `.env.example`) with exactly these names:
+For grading, `backend/.env` is committed with a complete, working
+course-project configuration (Atlas connection, `ORG_ID`, JWT secret,
+CORS origin, and the demo accounts), so no setup is needed. These
+credentials are dedicated to this course project only and will be
+rotated or disabled after grading.
+
+To point the app at a different database, edit `backend/.env`
+(template: `.env.example`) using exactly these names:
 
     MONGO_URL=<course-project remote connection string>
     PORT=3000
@@ -41,6 +48,9 @@ Notes:
 - `MONGO_URL` must select the course database, e.g.
   `mongodb+srv://<user>:<password>@<cluster-host>/<database>?retryWrites=true&w=majority`.
   URL-encode special characters in the username or password.
+  The committed file uses the equivalent standard `mongodb://` form
+  (Atlas "Legacy URI String"), because `mongodb+srv://` fails with
+  `querySrv ECONNREFUSED` on some networks whose DNS blocks SRV lookups.
 - `ORG_ID` is a 24-character hex ObjectId. `db:init` creates the
   organization with exactly this `_id`. Every member must use the same value.
 - `CORS_ORIGIN` is the one frontend origin allowed to call the API
@@ -71,13 +81,17 @@ This command (`scripts/dbInit.js`):
 - upserts the organization `{ _id: ORG_ID, name: "Community Center" }`
 - creates or repairs the two demo logins with bcrypt-hashed passwords
   (never plaintext), the correct role, and `org = ORG_ID`
-- adds sample data if missing: 3 clients, 1 service ("Food Pantry"),
-  and 1 event ("Community Health Fair") linked to the service with one
-  registered client
+- adds sample data if missing: 15 clients, 15 services (some
+  `Inactive`), and 15 events, each linked to a service and with 1 to 5
+  registered clients. Event dates are spread from about 8 weeks before
+  to 6 weeks after the first run, so the dashboard's two-month
+  attendance view and the paginated tables (10 rows per page) all
+  have data
 
 It is safe to run again. It never drops the database or clears a
 collection, and sample records use stable IDs derived from `ORG_ID`, so a
-second run reports `exists` / `unchanged` and adds no duplicates.
+second run reports `0 created, 15 exist` / `unchanged` and adds no
+duplicates.
 Output shows only the database host, never the full URI or passwords.
 
 ## 4. Start the API
