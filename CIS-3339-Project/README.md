@@ -27,7 +27,7 @@ Each part has its own environment file. Do not mix them.
 
 ### `backend/.env`
 
-See `backend/.env.example` and `backend/README.md`. Variable names:
+For grading, `backend/.env` is committed with a complete, working course-project configuration (dedicated Atlas database and demo accounts; credentials will be rotated after grading). See `backend/.env.example` and `backend/README.md`. Variable names:
 
 | Variable | Purpose |
 | --- | --- |
@@ -58,7 +58,7 @@ npm run db:init
 npm start
 ```
 
-- `npm run db:init` creates the organization (`_id` = `ORG_ID`), the two demo accounts with bcrypt-hashed passwords, and sample data. It is safe to run more than once. It never deletes data.
+- `npm run db:init` creates the organization (`_id` = `ORG_ID`), the two demo accounts with bcrypt-hashed passwords, and sample data (15 clients, 15 services, 15 events with registrations). It is safe to run more than once. It never deletes data.
 - Check the API at http://localhost:3000/health. Expected: `{"status":"ok","db":"connected"}`.
 
 ## 3. Frontend: install and start (development)
