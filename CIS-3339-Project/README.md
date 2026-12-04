@@ -27,7 +27,7 @@ Each part has its own environment file. Do not mix them.
 
 ### `backend/.env`
 
-For grading, `backend/.env` is committed with a complete, working course-project configuration (dedicated Atlas database and demo accounts; credentials will be rotated after grading). See `backend/.env.example` and `backend/README.md`. Variable names:
+For grading, `backend/.env` contains a working course-project configuration for the Atlas database and demo accounts. Submit the required environment files through Canvas as directed by the assignment. See `backend/.env.example` and `backend/README.md`. Variable names:
 
 | Variable | Purpose |
 | --- | --- |
@@ -112,7 +112,25 @@ To deploy to a host later:
 2. Set `VITE_ROOT_API` in `frontend/.env` to the deployed backend URL, then run `npm run build`.
 3. Serve `frontend/dist` and add the SPA rewrite to `/index.html`.
 
-## 7. Known limitations
+## 7. Manual integration tests completed
+
+The team tested the combined application on December 2, 2026. We used the Atlas database from a different location and network than the member who configured it. The following checks passed:
+
+| Check | Result |
+| --- | --- |
+| Backend and database | `/health` returned `{"status":"ok","db":"connected"}`. |
+| Both accounts | `admin/admin` opened the editor dashboard; `user/user` opened the viewer dashboard. |
+| Roles and authentication | A request without a token returned 401. A viewer create request returned 403. The viewer was redirected away from an editor-only page. |
+| Client, event, and service lists | All three loaded 15 sample records. Client search, sorting, and pagination worked. |
+| Admin actions | Temporary client, event, and service records were created, updated, and deleted through the frontend. |
+| Event registration | A client was registered and deregistered. Repeat requests returned `Already registered` and `Not registered` as appropriate. |
+| Organization isolation | A different-organization test token saw zero clients, could not open a known client (404), and could not register an attendee in the original organization (404). |
+| Repeated initialization | `npm run db:init` reported `0 created, 15 exist` for clients, services, and events; both demo accounts were unchanged. |
+| Production preview and recovery | `npm run build` succeeded. A nested page refreshed in the preview. When the backend was stopped, the list showed an error and Retry loaded the records after restart. |
+
+To repeat the main browser checks, start the backend and frontend using the commands above, log in as each demo account, and use Find Client, Find Event, and Find Service. Test changes as `admin` using temporary records and remove them afterward. To check the offline message, stop the backend while viewing a list, refresh, restart the backend, and click Retry.
+
+## 8. Known limitations
 
 - `CORS_ORIGIN` allows one origin. Running the frontend on another port or host is blocked until `CORS_ORIGIN` is changed and the backend is restarted.
 - Port 5173 must be free for `npm run dev` and `npm run serve`.
